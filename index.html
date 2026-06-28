@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Budget Tracker</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header__brand">
+        <div class="header__logo" id="headerLogoSymbol" aria-hidden="true">₱</div>
+        <div>
+          <h1 class="header__title">Budget Tracker</h1>
+          <p class="header__subtitle">Manage income, expenses & savings</p>
+        </div>
+      </div>
+      <div class="header__controls">
+        <label class="header-picker">
+          <span class="header-picker__label">Currency</span>
+          <select id="currencySelect" aria-label="Select currency"></select>
+        </label>
+        <label class="header-picker">
+          <span class="header-picker__label">Month</span>
+          <input type="month" id="monthPicker" aria-label="Select month">
+        </label>
+        <button type="button" class="btn btn--ghost" id="exportBtn" title="Export data">Export</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="summary" aria-label="Monthly summary">
+        <article class="card card--income">
+          <div class="card__icon" aria-hidden="true">↑</div>
+          <div class="card__content">
+            <p class="card__label">Total Income</p>
+            <p class="card__value" id="totalIncome">₱0.00</p>
+          </div>
+        </article>
+        <article class="card card--expense">
+          <div class="card__icon" aria-hidden="true">↓</div>
+          <div class="card__content">
+            <p class="card__label">Total Expenses</p>
+            <p class="card__value" id="totalExpenses">₱0.00</p>
+          </div>
+        </article>
+        <article class="card card--savings">
+          <div class="card__icon" aria-hidden="true">◎</div>
+          <div class="card__content">
+            <p class="card__label">Savings</p>
+            <p class="card__value" id="totalSavings">₱0.00</p>
+          </div>
+        </article>
+        <article class="card card--balance">
+          <div class="card__icon" aria-hidden="true">=</div>
+          <div class="card__content">
+            <p class="card__label">Monthly Balance</p>
+            <p class="card__value" id="monthlyBalance">₱0.00</p>
+          </div>
+        </article>
+      </section>
+
+      <div class="layout">
+        <section class="panel panel--form">
+          <h2 class="panel__title" id="formTitle">Add Transaction</h2>
+          <form id="transactionForm" class="form" novalidate>
+            <input type="hidden" id="editId" value="">
+
+            <div class="form__group">
+              <label for="type">Type</label>
+              <div class="type-toggle" role="group" aria-label="Transaction type">
+                <label class="type-toggle__option">
+                  <input type="radio" name="type" value="income" checked>
+                  <span>Income</span>
+                </label>
+                <label class="type-toggle__option">
+                  <input type="radio" name="type" value="expense">
+                  <span>Expense</span>
+                </label>
+                <label class="type-toggle__option">
+                  <input type="radio" name="type" value="savings">
+                  <span>Savings</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form__row">
+              <div class="form__group">
+                <label for="amount">Amount</label>
+                <div class="input-prefix">
+                  <span id="currencySymbol">₱</span>
+                  <input type="number" id="amount" min="0.01" step="0.01" placeholder="0.00" required>
+                </div>
+              </div>
+              <div class="form__group">
+                <label for="date">Date</label>
+                <input type="date" id="date" required>
+              </div>
+            </div>
+
+            <div class="form__group">
+              <label for="category">Category</label>
+              <select id="category" required></select>
+            </div>
+
+            <div class="form__group">
+              <label for="description">Description</label>
+              <input type="text" id="description" placeholder="e.g. Monthly salary, Groceries..." maxlength="100">
+            </div>
+
+            <div class="form__actions">
+              <button type="submit" class="btn btn--primary" id="submitBtn">Add Transaction</button>
+              <button type="button" class="btn btn--ghost hidden" id="cancelEditBtn">Cancel</button>
+            </div>
+          </form>
+
+          <div class="budget-bar">
+            <div class="budget-bar__header">
+              <span>Budget Health</span>
+              <span id="budgetHealthLabel">—</span>
+            </div>
+            <div class="budget-bar__track">
+              <div class="budget-bar__fill" id="budgetBarFill"></div>
+            </div>
+            <p class="budget-bar__hint" id="budgetBarHint">Add income and expenses to see your spending ratio.</p>
+          </div>
+        </section>
+
+        <section class="panel panel--list">
+          <div class="panel__header">
+            <h2 class="panel__title">Transactions</h2>
+            <div class="filters">
+              <button type="button" class="filter-btn active" data-filter="all">All</button>
+              <button type="button" class="filter-btn" data-filter="income">Income</button>
+              <button type="button" class="filter-btn" data-filter="expense">Expenses</button>
+              <button type="button" class="filter-btn" data-filter="savings">Savings</button>
+            </div>
+          </div>
+
+          <div class="transaction-list" id="transactionList">
+            <p class="empty-state">No transactions yet. Add your first entry above.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p class="footer__credit">© <span id="footerYear">2026</span> <span id="footerCreator">NathanCodexx Technologies</span></p>
+      <p class="footer__actions">
+        Data saved locally in your browser ·
+        <button type="button" class="link-btn" id="clearDataBtn">Clear all data</button>
+        ·
+        <button type="button" class="link-btn" id="undoClearBtn">Undo Clear data</button>
+      </p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
